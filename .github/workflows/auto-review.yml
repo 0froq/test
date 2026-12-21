@@ -1,0 +1,34 @@
+name: Auto review
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit review from PR marker
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.pull_request.body || ''
+            const match = body.match(/\[review:(approved|changes_requested|commented)\]/)
+            if (!match)
+              return
+            const state = match[1]
+            const event = state === 'approved'
+              ? 'APPROVE'
+              : state === 'changes_requested'
+                ? 'REQUEST_CHANGES'
+                : 'COMMENT'
+            await github.rest.pulls.createReview({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              event,
+              body: `Automated test review (${state}).`,
+            })
