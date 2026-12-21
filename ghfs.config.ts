@@ -3,6 +3,7 @@ export default {
   directory: '.ghfs',
   sync: {
     closed: true,
+    backfill: true,
     patches: 'open',
   },
 }
