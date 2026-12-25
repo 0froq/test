@@ -6,7 +6,6 @@ on:
 
 permissions:
   pull-requests: write
-  issues: write
 
 jobs:
   review:
@@ -32,16 +31,4 @@ jobs:
               pull_number: context.payload.pull_request.number,
               event,
               body: `Automated test review (${state}).`,
-            })
-
-      - name: Comment as bot
-        if: contains(github.event.pull_request.body, '[bot-comment]')
-        uses: actions/github-script@v7
-        with:
-          script: |
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
-              body: 'Bot comment for Inbox notification test (take 2).',
             })
